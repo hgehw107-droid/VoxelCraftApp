@@ -1,0 +1,21 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify index.html integrity
+        run: |
+          h=$(tr -d '\n\r' < app/src/main/assets/index.html | sha256sum | cut -d' ' -f1)
+          echo "$h"
+          test "$h" = f893f5e21e5066232a998da3aad5afde562232019256bee236e8f64c205c866d
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v3
+        with: { gradle-version: 8.7 }
+      - run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VoxelCraft-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
